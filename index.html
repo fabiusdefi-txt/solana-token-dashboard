@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Solana Token Research</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background:#f5f2eb;color:#1a1a1a;padding:28px 18px}
+    .container{max-width:1240px;margin:0 auto}
+    .header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+    h1{font-size:26px;font-weight:700}
+    .sub{color:#777;font-size:14px;margin-bottom:20px}
+    .stats{display:flex;gap:12px;margin-bottom:18px}
+    .stat{background:#fff;border:1px solid #e8e4dc;border-radius:12px;padding:12px 16px;min-width:120px}
+    .stat-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.4px}
+    .stat-value{font-size:18px;font-weight:600;margin-top:2px}
+    .search-row{display:flex;gap:10px;margin-bottom:12px}
+    input{flex:1;padding:12px 14px;border:1px solid #e0dbd3;border-radius:10px;font-size:14px;font-family:inherit;background:#fff}
+    input:focus{outline:none;border-color:#1a1a1a}
+    .btn{padding:12px 22px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+    .pills{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+    .pill{background:#fff;border:1px solid #e0dbd3;padding:5px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+    .pill:hover{background:#f0ece6}
+    .main-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+    .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:#fff;border:1px solid #e8e4dc;border-radius:14px;padding:18px}
+    .card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+    .token-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .logo{width:40px;height:40px;border-radius:50%;background:#f0ece6;object-fit:cover}
+    .tname{font-size:18px;font-weight:600}
+    .price{font-size:32px;font-weight:700;margin:4px 0}
+    .pos{color:#0d9f6e}.neg{color:#e03e3e}
+    .item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f2efe9;cursor:pointer;font-size:14px}
+    .item:hover{background:#faf8f5;margin:0 -6px;padding:9px 6px;border-radius:6px}
+    .plog{width:26px;height:26px;border-radius:50%;background:#f0ece6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+    .wbtn{margin-top:10px;background:transparent;border:1px solid #1a1a1a;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+    #chartBox{height:160px;margin-top:10px}
+    .footer{text-align:center;color:#aaa;font-size:12px;margin-top:28px}
+    @media(max-width:860px){.main-grid,.bottom-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><span style="font-size:22px">⚡</span><h1>Solana Token Research</h1></div>
+  <p class="sub">Professional on-chain research dashboard · Data by CoinGecko</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">SOL Price</div><div class="stat-value" id="solPrice">--</div></div>
+    <div class="stat"><div class="stat-label">Watchlist</div><div class="stat-value" id="wcount">0</div></div>
+  </div>
+
+  <div class="search-row">
+    <input id="addr" placeholder="Enter Solana token address..." value="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">
+    <button class="btn" onclick="search()">Search</button>
+  </div>
+
+  <div class="pills">
+    <button class="pill" onclick="q('So11111111111111111111111111111111111111112','SOL')">SOL</button>
+    <button class="pill" onclick="q('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN','JUP')">JUP</button>
+    <button class="pill" onclick="q('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263','BONK')">BONK</button>
+    <button class="pill" onclick="q('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm','WIF')">WIF</button>
+    <span style="color:#ccc">|</span>
+    <span id="hist"></span>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title">Token Overview</div>
+      <div id="overview">Loading WIF...</div>
+      <div id="chartBox"><canvas id="chart"></canvas></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card"><div class="card-title">Watchlist</div><div id="watch">No tokens yet</div></div>
+      <div class="card"><div class="card-title">Trending Pools</div><div id="trending">Loading...</div></div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card"><div class="card-title">🔥 Top Gainers</div><div id="gainers">Loading...</div></div>
+    <div class="card"><div class="card-title">📉 Top Losers</div><div id="losers">Loading...</div></div>
+  </div>
+
+  <div class="footer">Data by CoinGecko API · Long Tail Hackathon 2026</div>
+</div>
+
+<script>
+const KEY="CG-1gpoDfJdry97VLjZWsDM7XZ5";
+const DEFAULT_ADDR="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm";
+let chart;
+let watch=JSON.parse(localStorage.getItem("sw")||"[]");
+let hist=JSON.parse(localStorage.getItem("sh")||"[]").filter(h=>h.n&&h.n!=="Unknown"&&h.n!=="$WIF");
+
+const save=()=>{
+  localStorage.setItem("sw",JSON.stringify(watch));
+  localStorage.setItem("sh",JSON.stringify(hist));
+  renderW(); renderH();
+};
+const q=(a,n)=>{document.getElementById("addr").value=a; if(n) addHist(a,n); search();};
+
+function addHist(a,n){
+  if(!n||n==="Unknown") return;
+  hist=[{a,n},...hist.filter(h=>h.a!==a)].slice(0,5);
+  save();
+}
+function renderH(){
+  document.getElementById("hist").innerHTML=hist.map(h=>`<button class="pill" onclick="q('${h.a}','${h.n}')">${h.n}</button>`).join("");
+}
+function renderW(){
+  document.getElementById("wcount").textContent=watch.length;
+  document.getElementById("watch").innerHTML=watch.length
+    ? watch.map(w=>`<div class="item" onclick="q('${w.a}','${w.n}')"><div style="flex:1">${w.n}</div><span style="color:#e03e3e;font-size:12px" onclick="event.stopPropagation();watch=watch.filter(x=>x.a!=='${w.a}');save()">✕</span></div>`).join("")
+    : "No tokens yet";
+}
+function toggleW(a,n){
+  watch=watch.some(w=>w.a===a)?watch.filter(w=>w.a!==a):[...watch,{a,n}];
+  save();
+}
+
+async function search(){
+  const address=document.getElementById("addr").value.trim()||DEFAULT_ADDR;
+  document.getElementById("addr").value=address;
+  const el=document.getElementById("overview");
+  el.innerHTML="Loading...";
+  try{
+    const [pr,ir,cr]=await Promise.all([
+      fetch(`https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/${address}?include_24hr_price_change=true`,{headers:{"x-cg-pro-api-key":KEY}}),
+      fetch(`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${address}/info`,{headers:{"x-cg-pro-api-key":KEY}}),
+      fetch(`https://pro-api.coingecko.com/api/v3/coins/solana/contract/${address}/market_chart?vs_currency=usd&days=7`,{headers:{"x-cg-pro-api-key":KEY}})
+    ]);
+    const pd=await pr.json(), id=await ir.json(), cd=await cr.json();
+    const price=pd?.data?.attributes?.token_prices?.[address];
+    const ch=Number(pd?.data?.attributes?.h24_price_change_percentage?.[address]||0);
+    const attr=id?.data?.attributes||{};
+    const name=attr.name||"Token";
+    const symbol=attr.symbol||"";
+    const img=attr.image?.thumb||attr.image?.small||"";
+    const displayName=symbol||name;
+    const watched=watch.some(w=>w.a===address);
+
+    el.innerHTML=`
+      <div class="token-head">
+        ${img?`<img class="logo" src="${img}" onerror="this.outerHTML='<div class=logo style=display:flex;align-items:center;justify-content:center;font-weight:600>${displayName[0]}</div>'">`:`<div class="logo" style="display:flex;align-items:center;justify-content:center;font-weight:600">${displayName[0]||'?'}</div>`}
+        <div><div class="tname">${name}</div><div style="color:#888;font-size:13px">${symbol}</div></div>
+      </div>
+      <div class="price">$${Number(price||0).toLocaleString(undefined,{maximumFractionDigits:6})}</div>
+      <div class="${ch>=0?'pos':'neg'}" style="font-weight:600">${ch>=0?'+':''}${ch.toFixed(2)}% <span style="color:#888;font-weight:400">24h</span></div>
+      <button class="wbtn" onclick="toggleW('${address}','${displayName}')">${watched?'Remove from Watchlist':'+ Add to Watchlist'}</button>
+    `;
+
+    if(displayName && displayName!=="Token") addHist(address, displayName);
+
+    if(chart) chart.destroy();
+    const prices=cd.prices||[];
+    if(prices.length>2){
+      chart=new Chart(document.getElementById("chart"),{
+        type:"line",
+        data:{labels:prices.map(()=>""),datasets:[{data:prices.map(p=>p[1]),borderColor:ch>=0?"#0d9f6e":"#e03e3e",backgroundColor:ch>=0?"rgba(13,159,110,.08)":"rgba(224,62,62,.08)",fill:true,tension:.3,pointRadius:0,borderWidth:2}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}
+      });
+    }
+  }catch(e){
+    el.innerHTML="Could not load token. Check the address.";
+  }
+}
+
+async function loadTrending(){
+  try{
+    const res=await fetch("https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools",{headers:{"x-cg-pro-api-key":KEY}});
+    const pools=(await res.json())?.data||[];
+    const sorted=[...pools].sort((a,b)=>(b.attributes?.price_change_percentage?.h24||0)-(a.attributes?.price_change_percentage?.h24||0));
+    const render=(list,id)=>{
+      document.getElementById(id).innerHTML=list.slice(0,5).map(p=>{
+        const a=p.attributes||{}, ch=a.price_change_percentage?.h24||0, letter=(a.name||"?")[0].toUpperCase();
+        return `<div class="item" onclick="q('${a.base_token_address||""}')"><div class="plog">${letter}</div><div style="flex:1">${a.name||"Pool"}</div><div class="${ch>=0?'pos':'neg'}" style="font-weight:600">${ch>=0?'+':''}${Number(ch).toFixed(1)}%</div></div>`;
+      }).join("")||"—";
+    };
+    render(pools.slice(0,6),"trending");
+    render(sorted.slice(0,4),"gainers");
+    render(sorted.slice(-4).reverse(),"losers");
+  }catch(e){document.getElementById("trending").innerHTML="Failed";}
+}
+
+async function loadSOL(){
+  try{
+    const res=await fetch("https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",{headers:{"x-cg-pro-api-key":KEY}});
+    const p=(await res.json())?.data?.attributes?.token_prices?.["So11111111111111111111111111111111111111112"];
+    document.getElementById("solPrice").textContent="$"+Number(p||0).toFixed(2);
+  }catch(e){}
+}
+
+// Clear bad history entries
+localStorage.setItem("sh", JSON.stringify(hist));
+renderW(); renderH(); loadTrending(); loadSOL();
+search();
+</script>
+</body>
+</html>
